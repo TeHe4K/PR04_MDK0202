@@ -1,0 +1,26 @@
+﻿<Window x:Class="Client_WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Client_WPF"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <TextBox HorizontalAlignment="Left" Margin="189,30,0,0" TextWrapping="Wrap" Text="5001" VerticalAlignment="Top" Width="120"/>
+        <TextBox HorizontalAlignment="Left" Margin="18,30,0,0" TextWrapping="Wrap" Text="127.0.0.1" VerticalAlignment="Top" Width="120"/>
+        <TextBox HorizontalAlignment="Left" Margin="486,30,0,0" TextWrapping="Wrap" Text="user1" VerticalAlignment="Top" Width="120"/>
+        <TextBox HorizontalAlignment="Left" Margin="657,30,0,0" TextWrapping="Wrap" Text="password1" VerticalAlignment="Top" Width="120"/>
+        <ListView x:Name="listFiles" d:ItemsSource="{d:SampleData ItemCount=5}" Margin="0,67,0,48">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Имя" x:Name="Name"/>
+                    <GridViewColumn Header="Тип" x:Name="Type"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+        <Button Content="Скачать" HorizontalAlignment="Left" Margin="30,391,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
+        <Button Content="Загрузить" HorizontalAlignment="Left" Margin="124,391,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
+
+    </Grid>
+</Window>
