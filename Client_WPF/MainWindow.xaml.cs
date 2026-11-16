@@ -197,7 +197,7 @@ namespace Client_WPF
 
         private async void btnDownload_Click(object sender, EventArgs e)
         {
-            if (listFiles.SelectedItems.Count == 0 || (string)listFiles.SelectedItem != TagFile)
+            if (listFiles.SelectedItems.Count == 0 || listFiles.SelectedItem != TagFile)
             {
                 ShowError("Выберите файл для скачивания");
                 return;

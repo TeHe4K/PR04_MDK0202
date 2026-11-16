@@ -27,10 +27,10 @@
                 </GridView>
             </ListView.View>
         </ListView>
-        <Button Content="Скачать" x:Name="btnDownload" Margin="30,0,693,8" Height="35" VerticalAlignment="Bottom"/>
-        <Button Content="Загрузить" x:Name="btnUpload" Margin="124,0,599,8" Height="35" VerticalAlignment="Bottom"/>
-        <Button Content="Вверх" x:Name="btnUp" HorizontalAlignment="Left" Margin="30,70,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
-        <Button Content="Обновить" x:Name="btnRefresh" HorizontalAlignment="Left" Margin="124,70,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
+        <Button Content="Скачать" Click="btnDownload_Click" x:Name="btnDownload" Margin="30,0,693,8" Height="35" VerticalAlignment="Bottom"/>
+        <Button Content="Загрузить" Click="btnUpload_Click" x:Name="btnUpload" Margin="124,0,599,8" Height="35" VerticalAlignment="Bottom"/>
+        <Button Content="Вверх" Click="btnUp_Click" x:Name="btnUp" HorizontalAlignment="Left" Margin="30,70,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
+        <Button Content="Обновить" Click="btnRefresh_Click" x:Name="btnRefresh" HorizontalAlignment="Left" Margin="124,70,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
         <Label x:Name="lblStatus" Margin="0,0,41,8" Background="#FFF3E6E6" HorizontalAlignment="Right" Width="493" Height="35" VerticalAlignment="Bottom"/>
         <Button Content="Подключиться" Click="btnConnect_Click" x:Name="btnRefresh_Copy" HorizontalAlignment="Left" Margin="610,70,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
 
