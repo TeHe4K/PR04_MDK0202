@@ -1,9 +1,18 @@
-﻿using Microsoft.Win32;
+﻿using System.Collections.ObjectModel;
 using System.Drawing;
 using System.Net;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Forms;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.IO;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Brush = System.Windows.Media.Brush;
+using Brushes = System.Windows.Media.Brushes;
+using Cursors = System.Windows.Input.Cursors;
+using Pen = System.Windows.Media.Pen;
+using Microsoft.Win32;
 
 namespace Client_WPF
 {
@@ -12,11 +21,13 @@ namespace Client_WPF
     /// </summary>
     public partial class MainWindow : Window
     {
+        private ObservableCollection<FileEntry> entries = new();
         public static readonly FtpClient client = new();
         public MainWindow()
         {
             InitializeComponent();
-            
+            listFiles.ItemsSource = entries;
+            this.listFiles.MouseDoubleClick += listFiles_DoubleClick;
         }
 
         private const string TagUp = "up";
@@ -28,14 +39,42 @@ namespace Client_WPF
 
         private void Main_Load(object sender, EventArgs e)
         {
-            ImageList icons = new ImageList();
-            icons.ColorDepth = ColorDepth.Depth32Bit;
-            icons.ImageSize = new System.Drawing.Size(16, 16);
-            icons.Images.Add(TagFolder, DrawFolderIcon());
-            icons.Images.Add(TagFile, DrawFileIcon());
-            listFiles.SmallImageList = icons;
             UpdateButtons();
         }
+
+        public static ImageSource FromIcon(Icon icon)
+        {
+            return Imaging.CreateBitmapSourceFromHIcon(
+                icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+        }
+
+        class FileEntry
+        {
+            public string Name { get; set; }
+            public bool IsFolder { get; set; }
+            public object Tag { get; set; }
+
+            public static ImageSource FolderIcon { get; } = CreateIcon(Brushes.Goldenrod);
+            public static ImageSource FileIcon { get; } = CreateIcon(Brushes.DimGray);
+
+            private static ImageSource CreateIcon(Brush brush)
+            {
+                var drawing = new DrawingGroup();
+                using (var dc = drawing.Open())
+                {
+                    dc.DrawRectangle(brush, new Pen(Brushes.Gray, 1),
+                        new Rect(2, 2, 12, 10));   // тельце
+                }
+                var image = new DrawingImage(drawing);
+                image.Freeze();   // обязательно для производительности
+                return image;
+            }
+
+            public ImageSource Icon => IsFolder ? FolderIcon : FileIcon;
+        }
+
+
+
 
         // ---------- Подключение ----------
 
@@ -114,41 +153,34 @@ namespace Client_WPF
 
         private void ShowItems(List<string> items)
         {
-            listFiles.BeginUpdate();
-            listFiles.Items.Clear();
+            entries.Clear();
             if (path.Count > 0)
-            {
-                ListViewItem up = new ListViewItem("..", TagFolder);
-                up.SubItems.Add("На уровень выше");
-                up.Tag = TagUp;
-                listFiles.Items.Add(up);
-            }
+                entries.Add(new FileEntry { Name = "..", IsFolder = true, Tag = TagUp });
+
             foreach (string name in items)
             {
                 bool isFolder = name.EndsWith("/");
-                ListViewItem item = new ListViewItem(isFolder ? name.TrimEnd('/') : name, isFolder ? TagFolder : TagFile);
-                item.SubItems.Add(isFolder ? "Папка" : "Файл");
-                item.Tag = isFolder ? TagFolder : TagFile;
-                listFiles.Items.Add(item);
+                entries.Add(new FileEntry
+                {
+                    Name = isFolder ? name.TrimEnd('/') : name,
+                    IsFolder = isFolder,
+                    Tag = isFolder ? TagFolder : TagFile
+                });
             }
-            listFiles.EndUpdate();
-            lblPath.Text = "Путь: /" + string.Join("/", path);
-            UpdateButtons();
         }
 
-        // Двойной щелчок: папка — открыть, ".." — назад, файл — скачать
         private async void listFiles_DoubleClick(object sender, EventArgs e)
         {
             if (listFiles.SelectedItems.Count == 0)
                 return;
-            ListViewItem item = listFiles.SelectedItems[0];
+            FileEntry item = (FileEntry)listFiles.SelectedItem;
             string tag = (string)item.Tag;
             if (tag == TagUp)
                 await Navigate("..");
             else if (tag == TagFolder)
-                await Navigate(item.Text);
+                await Navigate(item.Name);
             else
-                await DownloadFile(item.Text);
+                await DownloadFile(item.Name);
         }
 
         private async void btnUp_Click(object sender, EventArgs e)
@@ -165,25 +197,26 @@ namespace Client_WPF
 
         private async void btnDownload_Click(object sender, EventArgs e)
         {
-            if (listFiles.SelectedItems.Count == 0 || (string)listFiles.SelectedItems[0].Tag != TagFile)
+            if (listFiles.SelectedItems.Count == 0 || (string)listFiles.SelectedItem != TagFile)
             {
                 ShowError("Выберите файл для скачивания");
                 return;
             }
-            await DownloadFile(listFiles.SelectedItems[0].Text);
+            await DownloadFile((string)listFiles.SelectedItem);
         }
 
         private async Task DownloadFile(string fileName)
         {
             string savePath;
-            using (SaveFileDialog dialog = new SaveFileDialog())
+            SaveFileDialog dialog = new()
             {
-                dialog.FileName = fileName;
-                dialog.Filter = "Все файлы (*.*)|*.*";
-                if (dialog.ShowDialog(this) != DialogResult.OK)
-                    return;
-                savePath = dialog.FileName;
-            }
+                FileName = fileName,
+                Filter = "Все файлы (*.*)|*.*",
+            };
+            if (dialog.ShowDialog(this) != true)
+                return;
+            savePath = dialog.FileName;
+
 
             SetBusy(true, "Скачивание " + fileName + "...");
             try
@@ -205,13 +238,15 @@ namespace Client_WPF
         private async void btnUpload_Click(object sender, EventArgs e)
         {
             string localPath;
-            using (OpenFileDialog dialog = new OpenFileDialog())
+            OpenFileDialog dialog = new()
             {
-                dialog.Filter = "Все файлы (*.*)|*.*";
-                if (dialog.ShowDialog(this) != DialogResult.OK)
-                    return;
-                localPath = dialog.FileName;
-            }
+                Filter = "Все файлы (*.*)|*.*"
+            };
+
+            if (dialog.ShowDialog(this) != true)
+                return;
+            localPath = dialog.FileName;
+
 
             SetBusy(true, "Загрузка " + Path.GetFileName(localPath) + "...");
             string result;
@@ -236,11 +271,17 @@ namespace Client_WPF
 
         private void SetBusy(bool busy, string status)
         {
-            UseWaitCursor = busy;
-            groupConnect.Enabled = !busy;
-            panelNav.Enabled = !busy;
-            panelButtons.Enabled = !busy;
-            listFiles.Enabled = !busy;
+            Mouse.OverrideCursor = Cursors.Wait;
+            try
+            {
+
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+            }
+
+            listFiles.IsEnabled = !busy;
             if (status != null)
                 SetStatus(status);
             if (!busy)
@@ -250,50 +291,21 @@ namespace Client_WPF
         private void UpdateButtons()
         {
             bool connected = client.IsConnected;
-            btnUp.Enabled = connected && path.Count > 0;
-            btnRefresh.Enabled = connected;
-            btnDownload.Enabled = connected;
-            btnUpload.Enabled = connected;
+            btnUp.IsEnabled = connected && path.Count > 0;
+            btnRefresh.IsEnabled = connected;
+            btnDownload.IsEnabled = connected;
+            btnUpload.IsEnabled = connected;
         }
 
         private void SetStatus(string text)
         {
-            lblStatus.Text = text;
+            lblStatus.Content = text;
         }
 
         private void ShowError(string text)
         {
             SetStatus(text);
-            MessageBox.Show(this, text, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-
-        private static Bitmap DrawFolderIcon()
-        {
-            Bitmap bmp = new Bitmap(16, 16);
-            using (Graphics g = Graphics.FromImage(bmp))
-            using (SolidBrush brush = new SolidBrush(Color.FromArgb(240, 190, 60)))
-            using (Pen pen = new Pen(Color.FromArgb(170, 125, 20)))
-            {
-                g.FillRectangle(brush, 1, 3, 6, 3);
-                g.FillRectangle(brush, 1, 5, 14, 9);
-                g.DrawRectangle(pen, 1, 5, 13, 8);
-            }
-            return bmp;
-        }
-
-        private static Bitmap DrawFileIcon()
-        {
-            Bitmap bmp = new Bitmap(16, 16);
-            using (Graphics g = Graphics.FromImage(bmp))
-            using (Pen pen = new Pen(Color.Gray))
-            {
-                g.FillRectangle(Brushes.White, 3, 1, 10, 14);
-                g.DrawRectangle(pen, 3, 1, 9, 13);
-                g.DrawLine(pen, 5, 5, 10, 5);
-                g.DrawLine(pen, 5, 8, 10, 8);
-                g.DrawLine(pen, 5, 11, 10, 11);
-            }
-            return bmp;
+            System.Windows.MessageBox.Show("Ошибка");
         }
     }
 }
