@@ -34,8 +34,7 @@ namespace Client_WPF
         private const string TagFolder = "folder";
         private const string TagFile = "file";
 
-        // Путь относительно корневой папки пользователя, например ["Docs", "2026"]
-        private readonly List<string> path = new List<string>();
+        private readonly List<string> path = [];
 
         private void Main_Load(object sender, EventArgs e)
         {
@@ -63,7 +62,7 @@ namespace Client_WPF
                 using (var dc = drawing.Open())
                 {
                     dc.DrawRectangle(brush, new Pen(Brushes.Gray, 1),
-                        new Rect(2, 2, 12, 10));   // тельце
+                        new Rect(2, 2, 12, 10));
                 }
                 var image = new DrawingImage(drawing);
                 image.Freeze();   // обязательно для производительности
@@ -76,7 +75,7 @@ namespace Client_WPF
 
 
 
-        // ---------- Подключение ----------
+        // Подключение
 
         private async void btnConnect_Click(object sender, EventArgs e)
         {
@@ -121,7 +120,7 @@ namespace Client_WPF
             }
         }
 
-        // ---------- Навигация ----------
+        // Навигация
 
         private async Task Navigate(string folder)
         {
@@ -180,7 +179,7 @@ namespace Client_WPF
             else if (tag == TagFolder)
                 await Navigate(item.Name);
             else
-                await DownloadFile(item.Name);
+                await DownloadFile(item);
         }
 
         private async void btnUp_Click(object sender, EventArgs e)
@@ -193,21 +192,22 @@ namespace Client_WPF
             await Navigate(".");
         }
 
-        // ---------- Скачивание и загрузка ----------
+        // Скачивание и загрузка
 
         private async void btnDownload_Click(object sender, EventArgs e)
         {
-            if (listFiles.SelectedItems.Count == 0 || listFiles.SelectedItem != TagFile)
+            if (listFiles.SelectedItem is null || ((FileEntry)listFiles.SelectedItem).Tag != "file")
             {
                 ShowError("Выберите файл для скачивания");
                 return;
             }
-            await DownloadFile((string)listFiles.SelectedItem);
+            await DownloadFile((FileEntry)listFiles.SelectedItem);
         }
 
-        private async Task DownloadFile(string fileName)
+        private async Task DownloadFile(FileEntry entity)
         {
             string savePath;
+            string fileName = entity.Name;
             SaveFileDialog dialog = new()
             {
                 FileName = fileName,
@@ -267,7 +267,7 @@ namespace Client_WPF
             SetStatus(result);
         }
 
-        // ---------- Вспомогательное ----------
+        // Вспомогательное
 
         private void SetBusy(bool busy, string status)
         {
@@ -305,7 +305,6 @@ namespace Client_WPF
         private void ShowError(string text)
         {
             SetStatus(text);
-            System.Windows.MessageBox.Show("Ошибка");
         }
     }
 }
