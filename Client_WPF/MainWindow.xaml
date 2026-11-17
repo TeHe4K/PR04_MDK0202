@@ -1,0 +1,38 @@
+﻿<Window x:Class="Client_WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Client_WPF"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <TextBox HorizontalAlignment="Left" x:Name="txtPort" Margin="189,30,0,0" TextWrapping="Wrap" Text="5001" VerticalAlignment="Top" Width="120" Height="18"/>
+        <TextBox HorizontalAlignment="Left"  x:Name="txtIp" Margin="18,30,0,0" TextWrapping="Wrap" Text="127.0.0.1" VerticalAlignment="Top" Width="120" Height="18"/>
+        <TextBox HorizontalAlignment="Left"  x:Name="txtLogin" Margin="486,30,0,0" TextWrapping="Wrap" Text="user1" VerticalAlignment="Top" Width="120" Height="18"/>
+        <TextBox HorizontalAlignment="Left"  x:Name="txtPassword" Margin="657,30,0,0" TextWrapping="Wrap" Text="password1" VerticalAlignment="Top" Width="120" Height="18"/>
+        <ListView x:Name="listFiles" Margin="0,128,0,48">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Имя" Width="300" >
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,5,0"/>
+                                    <TextBlock Text="{Binding Name}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+        <Button Content="Скачать" Click="btnDownload_Click" x:Name="btnDownload" Margin="30,0,693,8" Height="35" VerticalAlignment="Bottom"/>
+        <Button Content="Загрузить" Click="btnUpload_Click" x:Name="btnUpload" Margin="124,0,599,8" Height="35" VerticalAlignment="Bottom"/>
+        <Button Content="Вверх" Click="btnUp_Click" x:Name="btnUp" HorizontalAlignment="Left" Margin="30,70,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
+        <Button Content="Обновить" Click="btnRefresh_Click" x:Name="btnRefresh" HorizontalAlignment="Left" Margin="124,70,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
+        <Label x:Name="lblStatus" Margin="0,0,41,8" Background="#FFF3E6E6" HorizontalAlignment="Right" Width="493" Height="35" VerticalAlignment="Bottom"/>
+        <Button Content="Подключиться" Click="btnConnect_Click" x:Name="btnRefresh_Copy" HorizontalAlignment="Left" Margin="610,70,0,0" VerticalAlignment="Top" Width="77" Height="35"/>
+
+    </Grid>
+</Window>
